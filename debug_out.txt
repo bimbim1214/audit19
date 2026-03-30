@@ -1,0 +1,74 @@
+user_id=2
+
+Code    DF1_RI    DF2_RI    DF3_RI    DF4_RI    RawSum
+-------------------------------------------------------
+EDM01         -10        10       -70        40  rawF=-30      G=-30
+EDM02         -15        35       -60        40  rawF=0        G=0
+EDM03          -5       -15       -65        35  rawF=-50      G=-45
+EDM04         -25        30       -70        60  rawF=-5       G=-5
+EDM05           5       -45       -70        30  rawF=-80      G=-75
+APO04          35        40       -50        80  rawF=105      G=100
+
+F50=105  F51=80  Denominator=105
+
+=== DF Inputs ===
+DF1 factor=1.0909 avg_imp=2.75
+  cost: imp=1
+  growth: imp=3
+  stability: imp=2
+  innovation: imp=5
+DF2 factor=1.1143 avg_imp=2.692
+  EG01: imp=4
+  EG02: imp=2
+  EG03: imp=2
+  EG04: imp=1
+  EG05: imp=2
+  EG06: imp=3
+  EG07: imp=2
+  EG08: imp=3
+  EG09: imp=1
+  EG10: imp=4
+  EG11: imp=2
+  EG12: imp=5
+  EG13: imp=4
+DF3 factor=1.0118 avg_imp=8.895
+  RS01: imp=2 lik=2
+  RS02: imp=4 lik=3
+  RS03: imp=2 lik=2
+  RS04: imp=4 lik=4
+  RS05: imp=2 lik=2
+  RS06: imp=3 lik=2
+  RS07: imp=3 lik=4
+  RS08: imp=4 lik=3
+  RS09: imp=2 lik=2
+  RS10: imp=3 lik=3
+  RS11: imp=4 lik=5
+  RS12: imp=2 lik=2
+  RS13: imp=3 lik=3
+  RS14: imp=2 lik=2
+  RS15: imp=1 lik=3
+  RS16: imp=3 lik=3
+  RS17: imp=5 lik=3
+  RS18: imp=2 lik=3
+  RS19: imp=4 lik=4
+DF4 factor=1.0811 avg_imp=1.85
+  IT01: imp=1
+  IT02: imp=1
+  IT03: imp=2
+  IT04: imp=2
+  IT05: imp=1
+  IT06: imp=1
+  IT07: imp=2
+  IT08: imp=3
+  IT09: imp=3
+  IT10: imp=2
+  IT11: imp=2
+  IT12: imp=2
+  IT13: imp=1
+  IT14: imp=3
+  IT15: imp=3
+  IT16: imp=1
+  IT17: imp=1
+  IT18: imp=2
+  IT19: imp=1
+  IT20: imp=3

@@ -1,0 +1,97 @@
+{
+    "RS01": {
+        "impact": 2,
+        "likelihood": 2,
+        "calculated_risk_rating": 3
+    },
+    "RS02": {
+        "impact": 4,
+        "likelihood": 3,
+        "calculated_risk_rating": 2
+    },
+    "RS03": {
+        "impact": 2,
+        "likelihood": 2,
+        "calculated_risk_rating": 3
+    },
+    "RS04": {
+        "impact": 4,
+        "likelihood": 4,
+        "calculated_risk_rating": 3
+    },
+    "RS05": {
+        "impact": 2,
+        "likelihood": 2,
+        "calculated_risk_rating": 3
+    },
+    "RS06": {
+        "impact": 3,
+        "likelihood": 2,
+        "calculated_risk_rating": 3
+    },
+    "RS07": {
+        "impact": 3,
+        "likelihood": 4,
+        "calculated_risk_rating": 4
+    },
+    "RS08": {
+        "impact": 4,
+        "likelihood": 3,
+        "calculated_risk_rating": null
+    },
+    "RS09": {
+        "impact": 2,
+        "likelihood": 2,
+        "calculated_risk_rating": null
+    },
+    "RS10": {
+        "impact": 3,
+        "likelihood": 3,
+        "calculated_risk_rating": null
+    },
+    "RS11": {
+        "impact": 4,
+        "likelihood": 5,
+        "calculated_risk_rating": null
+    },
+    "RS12": {
+        "impact": 2,
+        "likelihood": 2,
+        "calculated_risk_rating": null
+    },
+    "RS13": {
+        "impact": 3,
+        "likelihood": 3,
+        "calculated_risk_rating": null
+    },
+    "RS14": {
+        "impact": 2,
+        "likelihood": 2,
+        "calculated_risk_rating": null
+    },
+    "RS15": {
+        "impact": 1,
+        "likelihood": 3,
+        "calculated_risk_rating": null
+    },
+    "RS16": {
+        "impact": 3,
+        "likelihood": 3,
+        "calculated_risk_rating": null
+    },
+    "RS17": {
+        "impact": 5,
+        "likelihood": 3,
+        "calculated_risk_rating": null
+    },
+    "RS18": {
+        "impact": 2,
+        "likelihood": 3,
+        "calculated_risk_rating": null
+    },
+    "RS19": {
+        "impact": 4,
+        "likelihood": 4,
+        "calculated_risk_rating": null
+    }
+}

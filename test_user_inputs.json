@@ -1,0 +1,214 @@
+{
+    "DF1": {
+        "cost": {
+            "baseline": "3",
+            "importance": "1"
+        },
+        "growth": {
+            "baseline": "3",
+            "importance": "3"
+        },
+        "stability": {
+            "baseline": "3",
+            "importance": "2"
+        },
+        "innovation": {
+            "baseline": "3",
+            "importance": "5"
+        }
+    },
+    "DF2": {
+        "EG01": {
+            "baseline": "3",
+            "importance": "4"
+        },
+        "EG02": {
+            "baseline": "3",
+            "importance": "2"
+        },
+        "EG03": {
+            "baseline": "3",
+            "importance": "2"
+        },
+        "EG04": {
+            "baseline": "3",
+            "importance": "1"
+        },
+        "EG05": {
+            "baseline": "3",
+            "importance": "2"
+        },
+        "EG06": {
+            "baseline": "3",
+            "importance": "3"
+        },
+        "EG07": {
+            "baseline": "3",
+            "importance": "2"
+        },
+        "EG08": {
+            "baseline": "3",
+            "importance": "3"
+        },
+        "EG09": {
+            "baseline": "3",
+            "importance": "1"
+        },
+        "EG10": {
+            "baseline": "3",
+            "importance": "4"
+        },
+        "EG11": {
+            "baseline": "3",
+            "importance": "2"
+        },
+        "EG12": {
+            "baseline": "3",
+            "importance": "5"
+        },
+        "EG13": {
+            "baseline": "3",
+            "importance": "5"
+        }
+    },
+    "DF3": {
+        "RS01": {
+            "impact": "2",
+            "likelihood": "2"
+        },
+        "RS02": {
+            "impact": "4",
+            "likelihood": "3"
+        },
+        "RS03": {
+            "impact": "2",
+            "likelihood": "2"
+        },
+        "RS04": {
+            "impact": "4",
+            "likelihood": "4"
+        },
+        "RS05": {
+            "impact": "2",
+            "likelihood": "2"
+        },
+        "RS06": {
+            "impact": "3",
+            "likelihood": "2"
+        },
+        "RS07": {
+            "impact": "3",
+            "likelihood": "4"
+        },
+        "RS08": {
+            "impact": "4",
+            "likelihood": "3"
+        },
+        "RS09": {
+            "impact": "2",
+            "likelihood": "2"
+        },
+        "RS10": {
+            "impact": "3",
+            "likelihood": "3"
+        },
+        "RS11": {
+            "impact": "4",
+            "likelihood": "5"
+        },
+        "RS12": {
+            "impact": "2",
+            "likelihood": "2"
+        },
+        "RS13": {
+            "impact": "3",
+            "likelihood": "3"
+        },
+        "RS14": {
+            "impact": "2",
+            "likelihood": "2"
+        },
+        "RS15": {
+            "impact": "1",
+            "likelihood": "3"
+        },
+        "RS16": {
+            "impact": "3",
+            "likelihood": "3"
+        },
+        "RS17": {
+            "impact": "5",
+            "likelihood": "3"
+        },
+        "RS18": {
+            "impact": "2",
+            "likelihood": "3"
+        },
+        "RS19": {
+            "impact": "4",
+            "likelihood": "4"
+        }
+    },
+    "DF4": {
+        "IT01": {
+            "importance": "1"
+        },
+        "IT02": {
+            "importance": "1"
+        },
+        "IT03": {
+            "importance": "2"
+        },
+        "IT04": {
+            "importance": "2"
+        },
+        "IT05": {
+            "importance": "1"
+        },
+        "IT06": {
+            "importance": "1"
+        },
+        "IT07": {
+            "importance": "2"
+        },
+        "IT08": {
+            "importance": "3"
+        },
+        "IT09": {
+            "importance": "3"
+        },
+        "IT10": {
+            "importance": "2"
+        },
+        "IT11": {
+            "importance": "2"
+        },
+        "IT12": {
+            "importance": "2"
+        },
+        "IT13": {
+            "importance": "1"
+        },
+        "IT14": {
+            "importance": "3"
+        },
+        "IT15": {
+            "importance": "3"
+        },
+        "IT16": {
+            "importance": "1"
+        },
+        "IT17": {
+            "importance": "1"
+        },
+        "IT18": {
+            "importance": "2"
+        },
+        "IT19": {
+            "importance": "1"
+        },
+        "IT20": {
+            "importance": "3"
+        }
+    }
+}

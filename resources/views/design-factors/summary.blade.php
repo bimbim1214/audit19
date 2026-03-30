@@ -1,0 +1,451 @@
+<x-app-layout>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <div class="min-h-screen py-8 bg-gray-100">
+        <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+
+            <!-- Page Header -->
+            <div class="mb-8 text-center">
+                <h1 class="text-3xl font-bold text-gray-800">Design Factor Canvas</h1>
+                <p class="mt-2 text-gray-600">Tailored Governance System based on aggregated Design Factors (1-10)</p>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                @php
+                    $mainTabs = [
+                        'DF1' => 'DF1: Enterprise Strategy',
+                        'DF2' => 'DF2: Enterprise Goals',
+                        'DF3' => 'DF3: Risk Profile',
+                        'DF4' => 'DF4: IT-Related Issues',
+                    ];
+                @endphp
+
+                @foreach($mainTabs as $tabType => $tabLabel)
+                    @php
+                        $isAccessible = isset($progress[$tabType]) && $progress[$tabType]['accessible'];
+                        $isCompleted  = isset($progress[$tabType]) && $progress[$tabType]['completed'];
+                    @endphp
+                    <a href="{{ $isAccessible ? route('design-factors.index', $tabType) : '#' }}"
+                        class="px-6 py-2 text-sm font-bold rounded-full transition-all inline-flex items-center gap-2 bg-white text-gray-600 hover:bg-gray-200"
+                        {{ !$isAccessible ? 'onclick="return false;"' : '' }}>
+                        {{ $tabLabel }}
+                        @if($isCompleted)<span class="text-lg">✅</span>@endif
+                    </a>
+                @endforeach
+
+                {{-- Summary Tab (Active) --}}
+                <a href="#"
+                    class="px-6 py-2 text-sm font-bold rounded-full transition-all inline-flex items-center gap-2 bg-green-600 text-white shadow-lg">
+                    Summary
+                </a>
+
+                {{-- DF5 Tab --}}
+                @php
+                    $df5Accessible = isset($progress['DF5']) && $progress['DF5']['accessible'];
+                    $df5Completed  = isset($progress['DF5']) && $progress['DF5']['completed'];
+                @endphp
+                <a href="{{ $df5Accessible ? route('design-factors.index', 'DF5') : '#' }}"
+                    class="px-6 py-2 text-sm font-bold rounded-full transition-all inline-flex items-center gap-2
+                    {{ $df5Accessible ? 'bg-white text-gray-600 hover:bg-gray-200' : 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-60' }}"
+                    {{ !$df5Accessible ? 'onclick="return false;"' : '' }}>
+                    DF5: Governance Obj.
+                    @if($df5Completed)<span class="text-lg">✅</span>@endif
+                </a>
+
+                @php
+                    $otherTabs = [
+                        'DF6'  => 'DF6: Threat Landscape',
+                        'DF7'  => 'DF7: Importance of Role of IT',
+                        'DF8'  => 'DF8: Sourcing Model',
+                        'DF9'  => 'DF9: IT Implementation',
+                        'DF10' => 'DF10: Tech Adoption',
+                    ];
+                @endphp
+                @foreach($otherTabs as $tabType => $tabLabel)
+                    @php
+                        $isAccessible = isset($progress[$tabType]) && $progress[$tabType]['accessible'];
+                        $isCompleted  = isset($progress[$tabType]) && $progress[$tabType]['completed'];
+                    @endphp
+                    <a href="{{ $isAccessible ? route('design-factors.index', $tabType) : '#' }}"
+                        class="px-6 py-2 text-sm font-bold rounded-full transition-all inline-flex items-center gap-2
+                        {{ $isAccessible ? 'bg-white text-gray-600 hover:bg-gray-200' : 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-60' }}"
+                        {{ !$isAccessible ? 'onclick="return false;"' : '' }}>
+                        {{ $tabLabel }}
+                        @if($isCompleted)<span class="text-lg">✅</span>@endif
+                    </a>
+                @endforeach
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- MAIN SECTION: Initial Design Governance System (Phase 1)     -->
+            <!-- ============================================================ -->
+            <div class="mb-8 overflow-hidden bg-white border border-gray-200 shadow-sm rounded-xl">
+
+                <!-- Header -->
+                <div class="p-6 border-b border-gray-200 bg-slate-50">
+                    <h2 class="text-xl font-bold text-gray-800">Initial Design Governance System (Phase 1)</h2>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Aggregated importance scores from Design Factors 1–4 &mdash;
+                        <em>Initial Scope: Governance/Management Objectives Score</em>
+                    </p>
+                </div>
+
+                @if(!empty($results))
+
+                <!-- Formula Info Bar -->
+                <div class="px-6 py-3 bg-blue-50 border-b border-blue-100 flex flex-wrap gap-6 text-sm text-blue-800">
+                    <span>
+                        <strong>Formula:</strong>
+                        IFERROR(IF(F≥0, MROUND(TRUNC(100·F/denom), 5), MROUND(TRUNC(100·F/denom), −5)), 0)
+                    </span>
+                    <span><strong>F50 (MAX sum):</strong> {{ number_format($f50, 2) }}</span>
+                    <span><strong>F51 (|MIN sum|):</strong> {{ number_format($f51, 2) }}</span>
+                    <span><strong>Denominator MAX(F50,F51):</strong> {{ number_format($denominator, 2) }}</span>
+                </div>
+
+                <!-- Bar Chart -->
+                <div class="p-6">
+                    <div class="relative" style="height: 1100px;">
+                        <canvas id="summaryCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Data Table (collapsed by default) -->
+                <div class="px-6 pb-6">
+                    <details class="group">
+                        <summary class="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 select-none">
+                            <svg class="w-4 h-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                            Tampilkan Tabel Detail (40 GMO)
+                        </summary>
+
+                        <div class="mt-4 overflow-x-auto rounded-lg border border-gray-200">
+                            <table class="min-w-full text-sm">
+                                <thead class="bg-slate-700 text-white">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left font-semibold">Code</th>
+                                        <th class="px-4 py-2 text-right font-semibold">DF1 RI</th>
+                                        <th class="px-4 py-2 text-right font-semibold">DF2 RI</th>
+                                        <th class="px-4 py-2 text-right font-semibold">DF3 RI</th>
+                                        <th class="px-4 py-2 text-right font-semibold">DF4 RI</th>
+                                        <th class="px-4 py-2 text-right font-semibold">F (Sum)</th>
+                                        <th class="px-4 py-2 text-right font-semibold">Score (G)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    @php
+                                        $df1Map = collect($df1Data)->keyBy('code');
+                                        $df2Map = collect($df2Data)->keyBy('code');
+                                        $df3Map = collect($df3Data)->keyBy('code');
+                                        $df4Map = collect($df4Data)->keyBy('code');
+                                    @endphp
+                                    @foreach($results as $code => $score)
+                                        @php
+                                            $ri1  = $df1Map[$code]['relative_importance'] ?? 0;
+                                            $ri2  = $df2Map[$code]['relative_importance'] ?? 0;
+                                            $ri3  = $df3Map[$code]['relative_importance'] ?? 0;
+                                            $ri4  = $df4Map[$code]['relative_importance'] ?? 0;
+                                            $rawF = $rawSums[$code] ?? ($ri1 + $ri2 + $ri3 + $ri4);
+                                            $rowBg = $score > 0 ? 'bg-green-50' : ($score < 0 ? 'bg-red-50' : '');
+                                        @endphp
+                                        <tr class="{{ $rowBg }}">
+                                            <td class="px-4 py-1.5 font-bold text-gray-700">{{ $code }}</td>
+                                            <td class="px-4 py-1.5 text-right {{ $ri1 > 0 ? 'text-green-700' : ($ri1 < 0 ? 'text-red-600' : 'text-gray-500') }}">{{ $ri1 > 0 ? '+' : '' }}{{ $ri1 }}</td>
+                                            <td class="px-4 py-1.5 text-right {{ $ri2 > 0 ? 'text-green-700' : ($ri2 < 0 ? 'text-red-600' : 'text-gray-500') }}">{{ $ri2 > 0 ? '+' : '' }}{{ $ri2 }}</td>
+                                            <td class="px-4 py-1.5 text-right {{ $ri3 > 0 ? 'text-green-700' : ($ri3 < 0 ? 'text-red-600' : 'text-gray-500') }}">{{ $ri3 > 0 ? '+' : '' }}{{ $ri3 }}</td>
+                                            <td class="px-4 py-1.5 text-right {{ $ri4 > 0 ? 'text-green-700' : ($ri4 < 0 ? 'text-red-600' : 'text-gray-500') }}">{{ $ri4 > 0 ? '+' : '' }}{{ $ri4 }}</td>
+                                            <td class="px-4 py-1.5 text-right font-mono text-gray-700">{{ number_format($rawF, 2) }}</td>
+                                            <td class="px-4 py-1.5 text-right font-extrabold {{ $score > 0 ? 'text-green-700' : ($score < 0 ? 'text-red-600' : 'text-gray-500') }}">
+                                                {{ $score > 0 ? '+' : '' }}{{ $score }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </div>
+
+                @else
+                <div class="p-12 text-center text-gray-400">
+                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 17v-2a4 4 0 014-4h2m4 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <p class="font-semibold">Belum ada data.</p>
+                    <p class="text-sm mt-1">Silakan simpan DF1–DF4 terlebih dahulu untuk melihat summary.</p>
+                </div>
+                @endif
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- RADAR CHARTS SECTION  (DF1 – DF4)                           -->
+            <!-- ============================================================ -->
+            <div class="mb-8">
+                <div class="mb-6 text-center">
+                    <h2 class="text-2xl font-bold text-gray-800">Radar Charts</h2>
+                    <p class="mt-2 text-sm text-gray-500">Resulting Governance/Management Objectives Importance per Design Factor</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    @foreach([
+                        ['id'=>'df1RadarChart','key'=>'df1Data','title'=>'Design Factor 1','sub'=>'Enterprise Strategy',  'color'=>'147,51,234'],
+                        ['id'=>'df2RadarChart','key'=>'df2Data','title'=>'Design Factor 2','sub'=>'Enterprise Goals',    'color'=>'16,185,129'],
+                        ['id'=>'df3RadarChart','key'=>'df3Data','title'=>'Design Factor 3','sub'=>'Risk Profile',         'color'=>'245,158,11'],
+                        ['id'=>'df4RadarChart','key'=>'df4Data','title'=>'Design Factor 4','sub'=>'IT-Related Issues',   'color'=>'239,68,68'],
+                    ] as $r)
+                    <div class="overflow-hidden bg-white border border-gray-200 shadow-sm rounded-xl">
+                        <div class="p-4 border-b border-gray-200 bg-slate-50">
+                            <h3 class="text-lg font-bold text-gray-800">
+                                {{ $r['title'] }}
+                                <span class="text-sm font-normal italic text-gray-500">{{ $r['sub'] }}</span>
+                            </h3>
+                            <p class="text-xs text-gray-500">Resulting GMO Importance</p>
+                        </div>
+                        <div class="p-6">
+                            <div class="relative" style="height: 500px;">
+                                <canvas id="{{ $r['id'] }}"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- LOCK & CONTINUE BUTTONS                                       -->
+            <!-- ============================================================ -->
+            <div class="mt-8 mb-8">
+                <div class="p-6 bg-white border border-gray-200 shadow-sm rounded-xl">
+                    <div class="text-center">
+                        <h3 class="mb-4 text-xl font-bold text-gray-800">Finalisasi Summary</h3>
+                        <p class="mb-6 text-sm text-gray-600">
+                            @if($isLocked)
+                                DF1-DF4 telah dikunci. Anda dapat melanjutkan ke DF5.
+                            @else
+                                Kunci DF1-DF4 untuk melanjutkan ke DF5. Setelah dikunci, data tidak dapat diubah lagi.
+                            @endif
+                        </p>
+
+                        <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+                            @if(!$isLocked)
+                                <form id="lockForm" action="{{ route('design-factors.lock-summary') }}" method="POST" class="inline">
+                                    @csrf
+                                    <button type="button" onclick="confirmLock()"
+                                        class="px-8 py-3 text-white transition-all bg-red-600 rounded-lg shadow-md hover:bg-red-700 hover:shadow-lg">
+                                        <i class="mr-2 fas fa-lock"></i>Simpan dan Kunci DF1-DF4
+                                    </button>
+                                </form>
+                                <button disabled
+                                    class="px-8 py-3 text-gray-400 transition-all bg-gray-300 rounded-lg shadow-md cursor-not-allowed opacity-60">
+                                    <i class="mr-2 fas fa-arrow-right"></i>Lanjut ke DF5
+                                </button>
+                            @else
+                                <button disabled
+                                    class="px-8 py-3 text-gray-400 transition-all bg-gray-300 rounded-lg shadow-md cursor-not-allowed opacity-60">
+                                    <i class="mr-2 fas fa-lock"></i>DF1-DF4 Sudah Dikunci
+                                </button>
+                                <a href="{{ route('design-factors.index', 'DF5') }}"
+                                    class="inline-block px-8 py-3 text-white transition-all bg-green-600 rounded-lg shadow-md hover:bg-green-700 hover:shadow-lg">
+                                    <i class="mr-2 fas fa-arrow-right"></i>Lanjut ke DF5
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /max-w-7xl -->
+    </div><!-- /min-h-screen -->
+
+    @push('scripts')
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // ----------------------------------------------------------------
+        // 1. SUMMARY BAR CHART
+        //    Values = Initial Scope Score (column G of Excel canvas)
+        //    Formula: IFERROR(IF(F>=0, MROUND(TRUNC(100*F/denom),5),
+        //                        MROUND(TRUNC(100*F/denom),-5)), 0)
+        // ----------------------------------------------------------------
+        const results  = @json($results);   // { code: score, ... }
+        const rawSums  = @json($rawSums);   // { code: rawSum, ... }
+        const f50      = @json($f50);
+        const f51      = @json($f51);
+        const denom    = @json($denominator);
+
+        const gmoLabels = Object.keys(results);
+        const scores    = Object.values(results);
+
+        const summaryCanvas = document.getElementById('summaryCanvas');
+        if (summaryCanvas && gmoLabels.length > 0) {
+            const ctx = summaryCanvas.getContext('2d');
+
+            // Colors: positive = teal, negative = pink/red (like Excel)
+            const bgColors     = scores.map(v => v >= 0 ? 'rgba(75,192,192,0.65)'  : 'rgba(255,99,132,0.65)');
+            const borderColors = scores.map(v => v >= 0 ? 'rgba(20,184,166,1)'     : 'rgba(239,68,68,1)');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: gmoLabels,
+                    datasets: [{
+                        label: 'Initial Scope Score',
+                        data: scores,
+                        backgroundColor: bgColors,
+                        borderColor: borderColors,
+                        borderWidth: 1,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',    // horizontal bars
+                    scales: {
+                        x: {
+                            min: -100,
+                            max: 100,
+                            grid: { color: '#e5e7eb' },
+                            ticks: { stepSize: 25, font: { size: 11 } },
+                            title: {
+                                display: true,
+                                text: 'Initial Scope Score (G)',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { autoSkip: false, font: { size: 10, weight: '600' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: ctx => ctx[0].label,
+                                label: ctx => {
+                                    const code   = ctx.label;
+                                    const score  = ctx.raw;
+                                    const rawF   = rawSums[code] !== undefined ? rawSums[code].toFixed(2) : '-';
+                                    return [
+                                        ` Score (G): ${score > 0 ? '+' : ''}${score}`,
+                                        ` Raw Sum (F): ${rawF}`,
+                                        ` F50: ${f50}  |  F51: ${f51}  |  Denom: ${denom}`,
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else if (summaryCanvas) {
+            summaryCanvas.parentElement.innerHTML =
+                '<div class="flex items-center justify-center h-full text-gray-400">' +
+                '<p>Belum ada data. Silakan simpan DF1–DF4 terlebih dahulu.</p></div>';
+        }
+
+        // ----------------------------------------------------------------
+        // 2. RADAR CHARTS (DF1–DF4)
+        // ----------------------------------------------------------------
+        const radarSets = [
+            { id: 'df1RadarChart', data: @json($df1Data), title: 'DF1: Enterprise Strategy',  bg: 'rgba(147,51,234,0.2)',  border: 'rgba(147,51,234,1)'  },
+            { id: 'df2RadarChart', data: @json($df2Data), title: 'DF2: Enterprise Goals',     bg: 'rgba(16,185,129,0.2)', border: 'rgba(16,185,129,1)' },
+            { id: 'df3RadarChart', data: @json($df3Data), title: 'DF3: Risk Profile',          bg: 'rgba(245,158,11,0.2)', border: 'rgba(245,158,11,1)' },
+            { id: 'df4RadarChart', data: @json($df4Data), title: 'DF4: IT-Related Issues',    bg: 'rgba(239,68,68,0.2)',  border: 'rgba(239,68,68,1)'  },
+        ];
+
+        radarSets.forEach(function (set) {
+            const canvas = document.getElementById(set.id);
+            if (!canvas) return;
+
+            if (!set.data || set.data.length === 0) {
+                canvas.parentElement.innerHTML =
+                    '<div class="flex items-center justify-center h-full text-gray-400"><p>Data tidak tersedia.</p></div>';
+                return;
+            }
+
+            const ctx    = canvas.getContext('2d');
+            const labels = set.data.map(item => item.code);
+            // Shift by +100 so radar range 0–200 maps to -100…+100
+            const values = set.data.map(item => (parseFloat(item.relative_importance) || 0) + 100);
+
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: set.title,
+                        data: values,
+                        backgroundColor: set.bg,
+                        borderColor: set.border,
+                        borderWidth: 2,
+                        pointBackgroundColor: set.border,
+                        pointBorderColor: '#fff',
+                        pointRadius: 2,
+                        pointHoverRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0, max: 200,
+                            ticks: {
+                                stepSize: 50,
+                                font: { size: 9 },
+                                backdropColor: 'transparent',
+                                callback: v => v - 100
+                            },
+                            grid:        { color: 'rgba(200,200,200,0.3)' },
+                            pointLabels: { font: { size: 8 }, color: '#374151' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const actual = ctx.raw - 100;
+                                    return `${ctx.label}: ${actual > 0 ? '+' : ''}${actual}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+    }); // DOMContentLoaded
+
+    // ----------------------------------------------------------------
+    // Confirmation dialog for locking DF1-DF4
+    // ----------------------------------------------------------------
+    window.confirmLock = function () {
+        Swal.fire({
+            title: 'Kunci DF1-DF4?',
+            html: `<p class="text-gray-700">Anda akan mengunci <strong>DF1, DF2, DF3, dan DF4</strong> secara permanen.</p>
+                   <p class="mt-2 text-red-600"><strong>Peringatan:</strong> Setelah dikunci, data tidak dapat diubah lagi!</p>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor:  '#6b7280',
+            confirmButtonText:  'Ya, Kunci Sekarang!',
+            cancelButtonText:   'Batal',
+            reverseButtons: true
+        }).then(result => {
+            if (result.isConfirmed) {
+                document.getElementById('lockForm').submit();
+            }
+        });
+    };
+    </script>
+    @endpush
+</x-app-layout>
