@@ -14,6 +14,41 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <style>
+            @media print {
+                body {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+                .hide-on-print {
+                    display: none !important;
+                }
+                .print-chart-container {
+                    width: 100% !important;
+                    margin: 0 auto !important;
+                }
+                .avoid-page-break {
+                    page-break-inside: avoid;
+                }
+                .max-w-7xl, .w-full {
+                    max-width: 100% !important;
+                    width: 100% !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+                canvas {
+                    max-width: 100% !important;
+                }
+                @page {
+                    size: A4 portrait;
+                    margin: 0; /* Menghilangkan URL dan Tanggal default browser */
+                }
+                body {
+                    padding: 10mm !important; /* Memberikan margin dalam untuk konten */
+                }
+            }
+        </style>
     </head>
 
     <body class="font-sans antialiased">
@@ -34,7 +69,7 @@
                 {{ $slot }}
             </main>
 
-            <footer class="border-t bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700">
+            <footer class="border-t bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hide-on-print">
                 <div class="w-full max-w-screen-xl p-4 py-6 mx-auto lg:py-8">
                     <div class="md:flex md:justify-between">
                         {{-- Bagian Kiri: Nama Sistem & Deskripsi --}}

@@ -306,23 +306,75 @@ class DesignFactorController extends Controller
     public function summaryDf510()
     {
         $user = Auth::user();
+
+        // Force-recalculate DF1-4 so items are always fresh
+        DesignFactor::forceRecalculatePhase1($user->id);
+
+        // Also ensure DF5-10 items are recalculated if empty
+        foreach (['DF5', 'DF6', 'DF7', 'DF8', 'DF9', 'DF10'] as $type) {
+            $df = DesignFactor::where('user_id', $user->id)->where('factor_type', $type)->first();
+            if ($df && $df->items()->count() === 0) {
+                $df->recalculateResults();
+            }
+        }
+
+        // Refined Scope scores (properly scaled per Excel formula)
         $aggregated = DesignFactor::getFinalSummary($user->id);
 
+        // Raw RI sums (DF1–DF10) for tabel detail + P50/P51/denominator
+        $rawSumsDF10 = DesignFactor::getFinalRawSums($user->id);
+        $p50Refined  = !empty($rawSumsDF10) ? (float) max(array_values($rawSumsDF10)) : 0;
+        $p51Refined  = !empty($rawSumsDF10) ? (float) abs(min(array_values($rawSumsDF10))) : 0;
+        $denomRefined = max($p50Refined, $p51Refined);
+
+        // Initial Scope scores (DF1-4 only, for comparison column)
+        $initialScope = DesignFactor::getScaledPhase1($user->id);
+
+        // GMO code => name mapping for table display
+        $gmoNames = [];
+        $gmoCodes = ['EDM01','EDM02','EDM03','EDM04','EDM05',
+                     'APO01','APO02','APO03','APO04','APO05','APO06','APO07',
+                     'APO08','APO09','APO10','APO11','APO12','APO13','APO14',
+                     'BAI01','BAI02','BAI03','BAI04','BAI05','BAI06','BAI07',
+                     'BAI08','BAI09','BAI10','BAI11',
+                     'DSS01','DSS02','DSS03','DSS04','DSS05','DSS06',
+                     'MEA01','MEA02','MEA03','MEA04'];
+        foreach ($gmoCodes as $code) {
+            $gmoNames[$code] = DesignFactor::getObjectiveName($code);
+        }
+
+        // Build radar chart data for DF5-DF10 (array of {code, relative_importance})
         $dfData = [];
         foreach (['DF5', 'DF6', 'DF7', 'DF8', 'DF9', 'DF10'] as $type) {
             $df = DesignFactor::where('user_id', $user->id)->where('factor_type', $type)->first();
-            $dfData[$type] = $df ? $df->items : [];
+            if ($df) {
+                $dfData[$type] = $df->items()->get()->map(function ($item) {
+                    return [
+                        'code'                => $item->code,
+                        'relative_importance' => (float) $item->relative_importance,
+                    ];
+                })->values()->toArray();
+            } else {
+                $dfData[$type] = [];
+            }
         }
 
         return view('design-factors.summary-df510', [
-            'results' => $aggregated,
-            'df5Data' => $dfData['DF5'],
-            'df6Data' => $dfData['DF6'],
-            'df7Data' => $dfData['DF7'],
-            'df8Data' => $dfData['DF8'],
-            'df9Data' => $dfData['DF9'],
-            'df10Data' => $dfData['DF10'],
-            'progress' => DesignFactor::getProgress($user->id),
+            'results'       => $aggregated,       // Refined Scope (scaled, per Excel Q column)
+            'rawSumsDF10'   => $rawSumsDF10,      // Raw P values (sum RI DF1-DF10 per GMO)
+            'p50Refined'    => $p50Refined,        // P50 = MAX(P6:P45)
+            'p51Refined'    => $p51Refined,        // P51 = ABS(MIN(P6:P45))
+            'denomRefined'  => $denomRefined,      // MAX(P50, P51)
+            'initialScope'  => $initialScope,     // Initial Scope (scaled, per Excel G column)
+            'gmoNames'      => $gmoNames,
+            'df5Data'       => $dfData['DF5'],
+            'df6Data'       => $dfData['DF6'],
+            'df7Data'       => $dfData['DF7'],
+            'df8Data'       => $dfData['DF8'],
+            'df9Data'       => $dfData['DF9'],
+            'df10Data'      => $dfData['DF10'],
+            'progress'      => DesignFactor::getProgress($user->id),
+            'isLocked'      => DesignFactor::where('user_id', $user->id)->where('factor_type', 'DF5')->first()?->is_locked ?? false,
         ]);
     }
 
@@ -334,6 +386,16 @@ class DesignFactorController extends Controller
             ->update(['is_locked' => true]);
 
         return redirect()->route('design-factors.index', 'DF5')->with('success', 'DF1-DF4 Berhasil Dikunci. Anda sekarang dapat mengisi DF5.');
+    }
+
+    public function lockSummaryDf510()
+    {
+        $user = Auth::user();
+        DesignFactor::where('user_id', $user->id)
+            ->whereIn('factor_type', ['DF5', 'DF6', 'DF7', 'DF8', 'DF9', 'DF10'])
+            ->update(['is_locked' => true]);
+
+        return redirect()->route('design-factors.summary-df510')->with('success', 'DF5-DF10 Berhasil Dikunci. Anda telah menyelesaikan proses penilaian.');
     }
 
     public function resetAll()

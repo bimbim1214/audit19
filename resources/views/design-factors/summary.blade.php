@@ -15,7 +15,7 @@
             </div>
 
             <!-- Navigation Tabs -->
-            <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <div class="flex flex-wrap justify-center gap-2 mb-8 hide-on-print">
                 @php
                     $mainTabs = [
                         'DF1' => 'DF1: Enterprise Strategy',
@@ -110,7 +110,7 @@
 
                 <!-- Bar Chart -->
                 <div class="p-6">
-                    <div class="relative" style="height: 1100px;">
+                    <div class="relative print-chart-container" style="height: 1100px;">
                         <canvas id="summaryCanvas"></canvas>
                     </div>
                 </div>
@@ -206,10 +206,10 @@
                                 {{ $r['title'] }}
                                 <span class="text-sm font-normal italic text-gray-500">{{ $r['sub'] }}</span>
                             </h3>
-                            <p class="text-xs text-gray-500">Resulting GMO Importance</p>
+                            <p class="text-xs text-gray-500 hide-on-print">Resulting GMO Importance</p>
                         </div>
                         <div class="p-6">
-                            <div class="relative" style="height: 500px;">
+                            <div class="relative print-chart-container" style="height: 500px;">
                                 <canvas id="{{ $r['id'] }}"></canvas>
                             </div>
                         </div>
@@ -221,7 +221,7 @@
             <!-- ============================================================ -->
             <!-- LOCK & CONTINUE BUTTONS                                       -->
             <!-- ============================================================ -->
-            <div class="mt-8 mb-8">
+            <div class="mt-8 mb-8 hide-on-print">
                 <div class="p-6 bg-white border border-gray-200 shadow-sm rounded-xl">
                     <div class="text-center">
                         <h3 class="mb-4 text-xl font-bold text-gray-800">Finalisasi Summary</h3>
@@ -256,6 +256,10 @@
                                     <i class="mr-2 fas fa-arrow-right"></i>Lanjut ke DF5
                                 </a>
                             @endif
+                            <button type="button" onclick="window.print()"
+                                class="px-8 py-3 text-white transition-all bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg hide-on-print">
+                                <i class="mr-2 fas fa-download"></i>Download Summary
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -305,6 +309,7 @@
                     }]
                 },
                 options: {
+                    animation: false, // Fix prevent chart bars from disappearing on window.print
                     responsive: true,
                     maintainAspectRatio: false,
                     indexAxis: 'y',    // horizontal bars

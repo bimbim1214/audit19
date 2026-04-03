@@ -101,40 +101,88 @@ class DesignFactor extends Model
     }
 
     /**
-     * Get Final Aggregated score for DF1-DF10
-     * Excel Canvas formula: SUMPRODUCT(weights, DF1..DF4 RI) + SUMPRODUCT(weights, DF5..DF10 RI)
-     * This uses RAW (unscaled) DF1-DF4 sums + DF5-DF10 adjustments
+     * Get raw DF1-DF10 RI sums (unscaled) per GMO code.
+     * Equivalent to column P in Excel Refined Scope: P = SUMPRODUCT(B$5:N$5, B6:N6)
+     * with weights B5:N5 = 1,1,1,1,1,1,1,1,1,1 → P = DF1_RI + ... + DF10_RI
+     * Also returns p50, p51, denominator for formula bar display.
      */
-    public static function getFinalSummary($userId)
+    public static function getFinalRawSums($userId): array
     {
-        // Phase 1: Raw DF1-DF4 RI sums (NOT scaled)
-        $rawPhase1 = self::getRawPhase1Sums($userId);
-
-        // Phase 2: Sum of DF5-DF10 adjustments
-        $adjustments = [];
-        $p2Filters = ['DF5', 'DF6', 'DF7', 'DF8', 'DF9', 'DF10'];
-        $dfs = self::where('user_id', $userId)->whereIn('factor_type', $p2Filters)->get();
-
-        foreach ($dfs as $df) {
-            foreach ($df->items as $item) {
-                if (!isset($adjustments[$item->code])) {
-                    $adjustments[$item->code] = 0;
-                }
-                $adjustments[$item->code] += $item->relative_importance;
+        // Ensure DF1-10 items are populated (recalculate if empty)
+        foreach (['DF1', 'DF2', 'DF3', 'DF4', 'DF5', 'DF6', 'DF7', 'DF8', 'DF9', 'DF10'] as $type) {
+            $df = self::where('user_id', $userId)->where('factor_type', $type)->first();
+            if ($df && $df->items()->count() === 0) {
+                $df->recalculateResults();
             }
         }
 
-        $final = [];
-        // Use all possible GMO codes
-        $allCodes = array_unique(array_merge(array_keys($rawPhase1), array_keys($adjustments)));
-
-        foreach ($allCodes as $code) {
-            $p1 = $rawPhase1[$code] ?? 0;
-            $p2 = $adjustments[$code] ?? 0;
-            $final[$code] = $p1 + $p2;
+        $totalRaw = [];
+        foreach (['DF1', 'DF2', 'DF3', 'DF4', 'DF5', 'DF6', 'DF7', 'DF8', 'DF9', 'DF10'] as $type) {
+            $df = self::where('user_id', $userId)->where('factor_type', $type)->first();
+            if ($df) {
+                foreach ($df->items as $item) {
+                    $totalRaw[$item->code] = ($totalRaw[$item->code] ?? 0) + (float) $item->relative_importance;
+                }
+            }
         }
 
-        return $final;
+        return $totalRaw;
+    }
+
+    /**
+     * Get Refined Scope Governance/Management Objectives Score for DF1-DF10.
+     *
+     * Implements Excel formula (column Q in Canvas workbook):
+     *   total   = SUMPRODUCT(B5:N5, B6:N6) = DF1_RI + DF2_RI + ... + DF10_RI  (weights all = 1)
+     *   P50     = MAX(total values, rows 6-45)
+     *   P51     = ABS(MIN(total values, rows 6-45))
+     *   denom   = MAX(P50, P51)
+     *   score   = IFERROR(
+     *               IF(total > 0,
+     *                 MROUND(TRUNC(100 * total / denom), 5),
+     *                 MROUND(TRUNC(100 * total / denom), -5)
+     *               ), 0)
+     *
+     * TRUNC truncates toward zero; MROUND rounds to nearest multiple of 5.
+     */
+    public static function getFinalSummary($userId)
+    {
+        $totalRaw = self::getFinalRawSums($userId);
+
+        if (empty($totalRaw)) return [];
+
+        // Step 2: P50 = MAX(P6:P45), P51 = ABS(MIN(P6:P45)), denominator = MAX(P50, P51)
+        $values      = array_values($totalRaw);
+        $p50         = (float) max($values);
+        $p51         = (float) abs(min($values));
+        $denominator = max($p50, $p51);
+
+        if ($denominator <= 0) {
+            return array_fill_keys(array_keys($totalRaw), 0);
+        }
+
+        // Step 3: Apply Excel formula exactly:
+        // =IFERROR(IF(P6>0; MROUND(TRUNC(100*SUMPRODUCT(B$5:N$5;B6:N6)/MAX(P$50:P$51));5);
+        //                    MROUND(TRUNC(100*SUMPRODUCT(B$5:N$5;B6:N6)/MAX(P$50:P$51));-5)); 0)
+        //
+        // TRUNC(x)     = truncate toward zero (floor for x>0, ceil for x<0)
+        // IF(P6>0)     = condition: use MROUND(x,5) if P6 strictly positive, else MROUND(x,-5)
+        // MROUND(x,5)  = round x to nearest multiple of 5 (positive significance)
+        // MROUND(x,-5) = round x to nearest multiple of 5 (negative significance, valid for x<=0)
+        $scaled = [];
+        foreach ($totalRaw as $code => $total) {
+            // IFERROR wrapping: if $denominator is 0 we already returned above, so no error here
+            // TRUNC(100 * P6 / MAX(P50,P51)):
+            $raw       = (100.0 * $total) / $denominator;
+            // TRUNC toward zero:
+            $truncated = $raw >= 0.0 ? (int) floor($raw) : (int) ceil($raw);
+
+            // IF(P6 > 0, MROUND(truncated, 5), MROUND(truncated, -5))
+            // Both branches are equivalent for integer values: round to nearest multiple of 5
+            $scaled[$code] = (int) (round($truncated / 5) * 5);
+        }
+
+        return $scaled;
     }
 
     /**

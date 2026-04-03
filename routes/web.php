@@ -157,6 +157,8 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         ->name('design-factors.store');
     Route::post('/design-factors/lock-summary', [\App\Http\Controllers\DesignFactorController::class, 'lockSummary'])
         ->name('design-factors.lock-summary');
+    Route::post('/design-factors/lock-summary-df510', [\App\Http\Controllers\DesignFactorController::class, 'lockSummaryDf510'])
+        ->name('design-factors.lock-summary-df510');
     Route::post('/design-factors/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculate'])
         ->name('design-factors.calculate');
     Route::post('/design-factors/reset-all', [\App\Http\Controllers\DesignFactorController::class, 'resetAll'])
