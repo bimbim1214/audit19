@@ -146,45 +146,47 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         return view('user.dashboard');
     })->name('user.dashboard');
 
-    // Design Factor (DF1, DF2, etc.)
-    Route::get('/design-factors/{type?}', [\App\Http\Controllers\DesignFactorController::class, 'index'])
-        ->name('design-factors.index');
-    Route::get('/design-factors-summary', [\App\Http\Controllers\DesignFactorController::class, 'summary'])
-        ->name('design-factors.summary');
-    Route::get('/design-factors-summary-df510', [\App\Http\Controllers\DesignFactorController::class, 'summaryDf510'])
-        ->name('design-factors.summary-df510');
-    Route::post('/design-factors', [\App\Http\Controllers\DesignFactorController::class, 'store'])
-        ->name('design-factors.store');
-    Route::post('/design-factors/lock-summary', [\App\Http\Controllers\DesignFactorController::class, 'lockSummary'])
-        ->name('design-factors.lock-summary');
-    Route::post('/design-factors/lock-summary-df510', [\App\Http\Controllers\DesignFactorController::class, 'lockSummaryDf510'])
-        ->name('design-factors.lock-summary-df510');
-    Route::post('/design-factors/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculate'])
-        ->name('design-factors.calculate');
-    Route::post('/design-factors/reset-all', [\App\Http\Controllers\DesignFactorController::class, 'resetAll'])
-        ->name('design-factors.reset-all');
-    Route::delete('/design-factors/item/{item}', [\App\Http\Controllers\DesignFactorController::class, 'deleteItem'])
-        ->name('design-factors.delete-item');
+    // Design Factor (DF1, DF2, etc.) - Protected by check.subscription
+    Route::middleware(['check.subscription'])->group(function() {
+        Route::get('/design-factors/{type?}', [\App\Http\Controllers\DesignFactorController::class, 'index'])
+            ->name('design-factors.index');
+        Route::get('/design-factors-summary', [\App\Http\Controllers\DesignFactorController::class, 'summary'])
+            ->name('design-factors.summary');
+        Route::get('/design-factors-summary-df510', [\App\Http\Controllers\DesignFactorController::class, 'summaryDf510'])
+            ->name('design-factors.summary-df510');
+        Route::post('/design-factors', [\App\Http\Controllers\DesignFactorController::class, 'store'])
+            ->name('design-factors.store');
+        Route::post('/design-factors/lock-summary', [\App\Http\Controllers\DesignFactorController::class, 'lockSummary'])
+            ->name('design-factors.lock-summary');
+        Route::post('/design-factors/lock-summary-df510', [\App\Http\Controllers\DesignFactorController::class, 'lockSummaryDf510'])
+            ->name('design-factors.lock-summary-df510');
+        Route::post('/design-factors/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculate'])
+            ->name('design-factors.calculate');
+        Route::post('/design-factors/reset-all', [\App\Http\Controllers\DesignFactorController::class, 'resetAll'])
+            ->name('design-factors.reset-all');
+        Route::delete('/design-factors/item/{item}', [\App\Http\Controllers\DesignFactorController::class, 'deleteItem'])
+            ->name('design-factors.delete-item');
 
-    // DF5 Routes
-    Route::post('/design-factors-df5/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf5'])
-        ->name('design-factors.df5.calculate');
+        // DF5 Routes
+        Route::post('/design-factors-df5/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf5'])
+            ->name('design-factors.df5.calculate');
 
-    // DF6 Routes
-    Route::post('/design-factors-df6/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf6'])
-        ->name('design-factors.df6.calculate');
+        // DF6 Routes
+        Route::post('/design-factors-df6/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf6'])
+            ->name('design-factors.df6.calculate');
 
-    // DF8 Routes
-    Route::post('/design-factors-df8/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf8'])
-        ->name('design-factors.df8.calculate');
+        // DF8 Routes
+        Route::post('/design-factors-df8/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf8'])
+            ->name('design-factors.df8.calculate');
 
-    // DF9 Routes
-    Route::post('/design-factors-df9/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf9'])
-        ->name('design-factors.df9.calculate');
+        // DF9 Routes
+        Route::post('/design-factors-df9/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf9'])
+            ->name('design-factors.df9.calculate');
 
-    // DF10 Routes
-    Route::post('/design-factors-df10/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf10'])
-        ->name('design-factors.df10.calculate');
+        // DF10 Routes
+        Route::post('/design-factors-df10/calculate', [\App\Http\Controllers\DesignFactorController::class, 'calculateDf10'])
+            ->name('design-factors.df10.calculate');
+    });
 
 
 
