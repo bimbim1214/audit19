@@ -15,6 +15,14 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+        <!-- SweetAlert2 -->
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+              integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+              crossorigin="anonymous" referrerpolicy="no-referrer" />
+
         <style>
             @media print {
                 body {
@@ -24,9 +32,19 @@
                 .hide-on-print {
                     display: none !important;
                 }
+                /* Pastikan container chart mempertahankan tingginya saat print */
                 .print-chart-container {
                     width: 100% !important;
                     margin: 0 auto !important;
+                    overflow: visible !important;
+                    /* Tinggi di-set via inline style pada masing-masing elemen */
+                    position: relative !important;
+                }
+                /* Canvas harus terlihat dan punya ukuran explicit */
+                .print-chart-container canvas {
+                    max-width: 100% !important;
+                    display: block !important;
+                    visibility: visible !important;
                 }
                 .avoid-page-break {
                     page-break-inside: avoid;
@@ -37,15 +55,12 @@
                     padding: 0 !important;
                     margin: 0 !important;
                 }
-                canvas {
-                    max-width: 100% !important;
-                }
                 @page {
-                    size: A4 portrait;
-                    margin: 0; /* Menghilangkan URL dan Tanggal default browser */
+                    size: A4 landscape;
+                    margin: 10mm;
                 }
                 body {
-                    padding: 10mm !important; /* Memberikan margin dalam untuk konten */
+                    padding: 0 !important;
                 }
             }
         </style>

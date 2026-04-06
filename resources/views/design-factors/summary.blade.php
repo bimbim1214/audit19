@@ -117,7 +117,7 @@
 
                 <!-- Data Table (collapsed by default) -->
                 <div class="px-6 pb-6">
-                    <details class="group">
+                    <details id="detailTablePhase1" class="group hide-on-print">
                         <summary class="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 select-none">
                             <svg class="w-4 h-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -256,8 +256,8 @@
                                     <i class="mr-2 fas fa-arrow-right"></i>Lanjut ke DF5
                                 </a>
                             @endif
-                            <button type="button" onclick="window.print()"
-                                class="px-8 py-3 text-white transition-all bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg hide-on-print">
+                            <button type="button" id="btnDownloadSummary" onclick="downloadSummary()"
+                                class="px-8 py-3 text-white transition-all bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg">
                                 <i class="mr-2 fas fa-download"></i>Download Summary
                             </button>
                         </div>
@@ -429,6 +429,184 @@
         });
 
     }); // DOMContentLoaded
+
+    // ----------------------------------------------------------------
+    // Download Summary: buka window bersih, chart jadi gambar PNG (2x)
+    // ----------------------------------------------------------------
+    window.downloadSummary = function () {
+        const btn = document.getElementById('btnDownloadSummary');
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="mr-2 fas fa-spinner fa-spin"></i>Menyiapkan...'; }
+
+        // Helper: capture canvas at 2x resolution → gambar tajam
+        function captureCanvas(canvas) {
+            if (!canvas) return '';
+            const scale = 2;
+            const offscreen = document.createElement('canvas');
+            offscreen.width  = canvas.width  * scale;
+            offscreen.height = canvas.height * scale;
+            const ctx = offscreen.getContext('2d');
+            ctx.scale(scale, scale);
+            ctx.drawImage(canvas, 0, 0);
+            return offscreen.toDataURL('image/png');
+        }
+
+        const canvasSummary = document.getElementById('summaryCanvas');
+        const canvasDf1     = document.getElementById('df1RadarChart');
+        const canvasDf2     = document.getElementById('df2RadarChart');
+        const canvasDf3     = document.getElementById('df3RadarChart');
+        const canvasDf4     = document.getElementById('df4RadarChart');
+
+        if (!canvasSummary) {
+            alert('Chart belum siap. Tunggu sebentar lalu coba lagi.');
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="mr-2 fas fa-download"></i>Download Summary'; }
+            return;
+        }
+
+        // Ambil dimensi asli bar chart untuk aspect ratio yang benar
+        const summaryW = canvasSummary.width;
+        const summaryH = canvasSummary.height;
+
+        const imgSummary = captureCanvas(canvasSummary);
+        const imgDf1     = captureCanvas(canvasDf1);
+        const imgDf2     = captureCanvas(canvasDf2);
+        const imgDf3     = captureCanvas(canvasDf3);
+        const imgDf4     = captureCanvas(canvasDf4);
+
+        const f50Val   = @json($f50);
+        const f51Val   = @json($f51);
+        const denomVal = @json($denominator);
+
+        // Hitung max lebar chart agar tidak overflow: A4 portrait content ≈ 180mm
+        // Jika chart lebih tinggi dari lebar, batasi max-height 220mm
+        const aspectRatio = summaryW / summaryH;
+        // Jika aspect ratio < 1.2, chart relatif tinggi → pakai max-height
+        const chartStyle = aspectRatio < 1.5
+            ? 'width:100%;height:auto;max-height:220mm;object-fit:contain;object-position:left;display:block;'
+            : 'width:100%;height:auto;display:block;';
+
+        const radarCards = [
+            { img: imgDf1, title: 'Design Factor 1', sub: 'Enterprise Strategy' },
+            { img: imgDf2, title: 'Design Factor 2', sub: 'Enterprise Goals' },
+            { img: imgDf3, title: 'Design Factor 3', sub: 'Risk Profile' },
+            { img: imgDf4, title: 'Design Factor 4', sub: 'IT-Related Issues' },
+        ];
+
+        const radarCardsHTML = radarCards.map(c => `
+            <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;break-inside:avoid;">
+                <div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;">
+                    <strong style="font-size:13px;color:#1f2937;">${c.title}</strong>
+                    <span style="font-size:11px;color:#6b7280;font-style:italic;"> ${c.sub}</span>
+                </div>
+                <img src="${c.img}" alt="${c.title}" style="width:100%;height:auto;max-height:130mm;object-fit:contain;display:block;">
+            </div>`).join('');
+
+        const printHTML = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Design Factor Canvas – Initial Scope Summary</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1f2937;
+            background: #fff;
+        }
+        /* Screen: tampilkan seperti halaman biasa sebelum print */
+        @media screen {
+            body { background: #f3f4f6; padding: 20px; }
+            .wrapper { max-width: 780px; margin: 0 auto; background: white; padding: 24px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        }
+        @media print {
+            @page { size: A4 portrait; margin: 15mm; }
+            body { background: white; }
+            .wrapper { padding: 0; }
+        }
+        h1 { font-size: 20px; font-weight: 700; }
+        h2 { font-size: 15px; font-weight: 700; }
+        .page-header { text-align: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #e5e7eb; }
+        .page-header p { font-size: 12px; color: #6b7280; margin-top: 4px; }
+        .section { border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 16px; overflow: hidden; break-inside: avoid; }
+        .section-header { padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; }
+        .section-header p { font-size: 11px; color: #6b7280; margin-top: 2px; }
+        .formula-bar { padding: 8px 16px; background: #eff6ff; border-bottom: 1px solid #dbeafe;
+            display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: #1e40af; }
+        .chart-wrap { padding: 10px 16px; }
+        .radar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 16px; }
+        .radar-section { break-before: auto; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="page-header">
+            <h1>Design Factor Canvas</h1>
+            <p>Tailored Governance System based on aggregated Design Factors (1–4)</p>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>Initial Design Governance System (Phase 1)</h2>
+                <p>Aggregated importance scores from Design Factors 1–4 &mdash; <em>Initial Scope: Governance/Management Objectives Score</em></p>
+            </div>
+            <div class="formula-bar">
+                <span><strong>Formula:</strong> IFERROR(IF(F&ge;0, MROUND(TRUNC(100&middot;F/denom),5), MROUND(TRUNC(100&middot;F/denom),&minus;5)), 0)</span>
+                <span><strong>F50 (MAX sum):</strong> ${Number(f50Val).toFixed(2)}</span>
+                <span><strong>F51 (|MIN sum|):</strong> ${Number(f51Val).toFixed(2)}</span>
+                <span><strong>Denominator MAX(F50,F51):</strong> ${Number(denomVal).toFixed(2)}</span>
+            </div>
+            <div class="chart-wrap">
+                <img src="${imgSummary}" alt="Initial Scope Bar Chart" style="${chartStyle}">
+            </div>
+        </div>
+
+        <div class="section radar-section">
+            <div class="section-header">
+                <h2>Radar Charts</h2>
+                <p>Resulting Governance/Management Objectives Importance per Design Factor</p>
+            </div>
+            <div class="radar-grid">${radarCardsHTML}</div>
+        </div>
+    </div>
+
+    <script>
+        // Tunggu semua gambar selesai load baru print
+        window.addEventListener('load', function() {
+            const imgs = document.querySelectorAll('img');
+            let loaded = 0;
+            function tryPrint() {
+                loaded++;
+                if (loaded >= imgs.length) {
+                    setTimeout(function() { window.print(); }, 200);
+                }
+            }
+            if (imgs.length === 0) {
+                setTimeout(function() { window.print(); }, 200);
+            } else {
+                imgs.forEach(function(img) {
+                    if (img.complete) { tryPrint(); }
+                    else { img.addEventListener('load', tryPrint); img.addEventListener('error', tryPrint); }
+                });
+            }
+        });
+    <\/script>
+</body>
+</html>`;
+
+        const pw = window.open('', '_blank', 'width=900,height=1100');
+        if (!pw) {
+            alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.');
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="mr-2 fas fa-download"></i>Download Summary'; }
+            return;
+        }
+        pw.document.write(printHTML);
+        pw.document.close();
+
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="mr-2 fas fa-download"></i>Download Summary';
+        }
+    };
 
     // ----------------------------------------------------------------
     // Confirmation dialog for locking DF1-DF4

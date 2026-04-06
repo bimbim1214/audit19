@@ -8,7 +8,7 @@
             <!-- Page Header -->
             <div class="mb-8 text-center">
                 <h1 class="text-3xl font-bold text-gray-800">Design Factor Canvas</h1>
-                <p class="mt-2 text-gray-600">Tailored Governance System based on aggregated Design Factors (1–10)</p>
+                <p class="mt-2 text-gray-600">Tailored Governance System based on aggregated Design Factors (1&ndash;10)</p>
             </div>
 
             <!-- Navigation Tabs -->
@@ -31,7 +31,7 @@
                         class="px-6 py-2 text-sm font-bold rounded-full transition-all inline-flex items-center gap-2 bg-white text-gray-600 hover:bg-gray-200"
                         {{ !$isAccessible ? 'onclick="return false;"' : '' }}>
                         {{ $tabLabel }}
-                        @if($isCompleted)<span class="text-lg">✅</span>@endif
+                        @if($isCompleted)<span class="text-lg">&#9989;</span>@endif
                     </a>
                 @endforeach
 
@@ -56,7 +56,7 @@
                     {{ $df5Accessible ? 'bg-white text-gray-600 hover:bg-gray-200' : 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-60' }}"
                     {{ !$df5Accessible ? 'onclick="return false;"' : '' }}>
                     DF5: Governance Obj.
-                    @if($df5Completed)<span class="text-lg">✅</span>@endif
+                    @if($df5Completed)<span class="text-lg">&#9989;</span>@endif
                 </a>
 
                 @php
@@ -79,14 +79,14 @@
                         {{ $isAccessible ? 'bg-white text-gray-600 hover:bg-gray-200' : 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-60' }}"
                         {{ !$isAccessible ? 'onclick="return false;"' : '' }}>
                         {{ $tabLabel }}
-                        @if($isCompleted)<span class="text-lg">✅</span>@endif
+                        @if($isCompleted)<span class="text-lg">&#9989;</span>@endif
                     </a>
                 @endforeach
 
                 {{-- Summary DF5-DF10 Tab (Active) --}}
                 <a href="#"
                     class="px-6 py-2 text-sm font-bold rounded-full transition-all inline-flex items-center gap-2 bg-blue-600 text-white shadow-lg">
-                    📊 Summary
+                    &#128202; Summary
                 </a>
             </div>
 
@@ -99,7 +99,7 @@
                 <div class="p-6 border-b border-gray-200 bg-slate-50">
                     <h2 class="text-xl font-bold text-gray-800">Final Design Governance System (Phase 1 + 2)</h2>
                     <p class="text-sm text-gray-500 mt-1">
-                        Aggregated importance scores from Design Factors 1–10 &mdash;
+                        Aggregated importance scores from Design Factors 1&ndash;10 &mdash;
                         <em>Refined Scope: Governance/Management Objectives Score</em>
                     </p>
                 </div>
@@ -110,7 +110,7 @@
                 <div class="px-6 py-3 bg-blue-50 border-b border-blue-100 flex flex-wrap gap-6 text-sm text-blue-800">
                     <span>
                         <strong>Formula:</strong>
-                        IFERROR(IF(P&gt;0, MROUND(TRUNC(100·P/denom), 5), MROUND(TRUNC(100·P/denom), −5)), 0)
+                        IFERROR(IF(P&gt;0, MROUND(TRUNC(100&middot;P/denom), 5), MROUND(TRUNC(100&middot;P/denom), &minus;5)), 0)
                     </span>
                     <span><strong>P50 (MAX sum):</strong> {{ number_format($p50Refined, 2) }}</span>
                     <span><strong>P51 (|MIN sum|):</strong> {{ number_format($p51Refined, 2) }}</span>
@@ -126,7 +126,7 @@
 
                 <!-- Data Table (collapsed by default) expandable -->
                 <div class="px-6 pb-6">
-                    <details class="group">
+                    <details id="detailTablePhase2" class="group hide-on-print">
                         <summary class="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 select-none">
                             <svg class="w-4 h-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -139,7 +139,7 @@
                                 <thead class="bg-slate-700 text-white">
                                     <tr>
                                         <th class="px-4 py-2 text-left font-semibold">Code</th>
-                                        <th class="px-4 py-2 text-right font-semibold">DF1–DF4<br><span class="font-normal text-xs">(Initial RI)</span></th>
+                                        <th class="px-4 py-2 text-right font-semibold">DF1&ndash;DF4<br><span class="font-normal text-xs">(Initial RI)</span></th>
                                         <th class="px-4 py-2 text-right font-semibold">DF5 RI</th>
                                         <th class="px-4 py-2 text-right font-semibold">DF6 RI</th>
                                         <th class="px-4 py-2 text-right font-semibold">DF7 RI</th>
@@ -207,17 +207,17 @@
                             d="M9 17v-2a4 4 0 014-4h2m4 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <p class="font-semibold">Belum ada data.</p>
-                    <p class="text-sm mt-1">Silakan simpan DF1–DF10 terlebih dahulu untuk melihat summary.</p>
+                    <p class="text-sm mt-1">Silakan simpan DF1&ndash;DF10 terlebih dahulu untuk melihat summary.</p>
                 </div>
                 @endif
             </div>
 
             <!-- ============================================================ -->
-            <!-- RADAR CHARTS SECTION (DF5 – DF10)                            -->
+            <!-- RADAR CHARTS SECTION (DF5 &ndash; DF10)                            -->
             <!-- ============================================================ -->
             <div class="mb-8">
                 <div class="mb-6 text-center">
-                    <h2 class="text-2xl font-bold text-gray-800">Radar Charts Design Factors 5–10</h2>
+                    <h2 class="text-2xl font-bold text-gray-800">Radar Charts Design Factors 5&ndash;10</h2>
                     <p class="mt-2 text-sm text-gray-500">Resulting Governance/Management Objectives Importance per Design Factor</p>
                 </div>
 
@@ -282,7 +282,7 @@
                                     <i class="mr-2 fas fa-check"></i>Selesai Penilaian
                                 </a>
                             @endif
-                            <button type="button" onclick="window.print()"
+                            <button type="button" id="btnDownloadSummaryFinal" onclick="downloadSummaryFinal()"
                                 class="px-8 py-3 text-white transition-all bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg">
                                 <i class="mr-2 fas fa-download"></i>Download Summary Final
                             </button>
@@ -299,8 +299,8 @@
     document.addEventListener('DOMContentLoaded', function () {
 
         // ----------------------------------------------------------------
-        // 1. SUMMARY BAR CHART — Refined Scope Score (column Q of Excel)
-        //    Urutan: sesuai urutan GMO kode (EDM01…MEA04), bukan descending sort
+        // 1. SUMMARY BAR CHART â€” Refined Scope Score (column Q of Excel)
+        //    Urutan: sesuai urutan GMO kode (EDM01â€¦MEA04), bukan descending sort
         //    Colors: positive = teal, negative = pink/red (like summary DF4)
         // ----------------------------------------------------------------
         const results    = @json($results);      // { code: score, ... }
@@ -378,11 +378,11 @@
         } else if (summaryCanvas) {
             summaryCanvas.parentElement.innerHTML =
                 '<div class="flex items-center justify-center h-full text-gray-400">' +
-                '<p>Belum ada data. Silakan simpan DF1–DF10 terlebih dahulu.</p></div>';
+                '<p>Belum ada data. Silakan simpan DF1&ndash;DF10 terlebih dahulu.</p></div>';
         }
 
         // ----------------------------------------------------------------
-        // 2. RADAR CHARTS (DF5–DF10)
+        // 2. RADAR CHARTS (DF5&ndash;DF10)
         // ----------------------------------------------------------------
         const radarSets = [
             { id: 'df5RadarChart',  data: @json($df5Data),  title: 'DF5: Threat Landscape',        bg: 'rgba(59,130,246,0.2)',   border: 'rgba(59,130,246,1)'  },
@@ -405,7 +405,7 @@
 
             const ctx    = canvas.getContext('2d');
             const labels = set.data.map(item => item.code);
-            // Shift by +100 so radar range 0–200 maps to -100…+100
+            // Shift by +100 so radar range 0&ndash;200 maps to -100â€¦+100
             const values = set.data.map(item => (parseFloat(item.relative_importance) || 0) + 100);
 
             new Chart(ctx, {
@@ -456,6 +456,178 @@
         });
 
     }); // DOMContentLoaded
+
+    // ----------------------------------------------------------------
+    // Download Summary Final: buka window bersih, chart jadi gambar PNG (2x)
+    // ----------------------------------------------------------------
+    window.downloadSummaryFinal = function () {
+        const btn = document.getElementById('btnDownloadSummaryFinal');
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="mr-2 fas fa-spinner fa-spin"></i>Menyiapkan...'; }
+
+        function captureCanvas(canvas) {
+            if (!canvas) return '';
+            const scale = 2;
+            const offscreen = document.createElement('canvas');
+            offscreen.width  = canvas.width  * scale;
+            offscreen.height = canvas.height * scale;
+            const ctx = offscreen.getContext('2d');
+            ctx.scale(scale, scale);
+            ctx.drawImage(canvas, 0, 0);
+            return offscreen.toDataURL('image/png');
+        }
+
+        const canvasSummary  = document.getElementById('summaryCanvas');
+        const canvasDf5  = document.getElementById('df5RadarChart');
+        const canvasDf6  = document.getElementById('df6RadarChart');
+        const canvasDf7  = document.getElementById('df7RadarChart');
+        const canvasDf8  = document.getElementById('df8RadarChart');
+        const canvasDf9  = document.getElementById('df9RadarChart');
+        const canvasDf10 = document.getElementById('df10RadarChart');
+
+        if (!canvasSummary) {
+            alert('Chart belum siap. Tunggu sebentar lalu coba lagi.');
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class=\"mr-2 fas fa-download\"></i>Download Summary Final'; }
+            return;
+        }
+
+        const summaryW = canvasSummary.width;
+        const summaryH = canvasSummary.height;
+
+        const imgSummary = captureCanvas(canvasSummary);
+        const imgDf5  = captureCanvas(canvasDf5);
+        const imgDf6  = captureCanvas(canvasDf6);
+        const imgDf7  = captureCanvas(canvasDf7);
+        const imgDf8  = captureCanvas(canvasDf8);
+        const imgDf9  = captureCanvas(canvasDf9);
+        const imgDf10 = captureCanvas(canvasDf10);
+
+        const p50Val   = @json($p50Refined);
+        const p51Val   = @json($p51Refined);
+        const denomVal = @json($denomRefined);
+
+        const aspectRatio = summaryW / summaryH;
+        const chartStyle = aspectRatio < 1.5
+            ? 'width:100%;height:auto;max-height:220mm;object-fit:contain;object-position:left;display:block;'
+            : 'width:100%;height:auto;display:block;';
+
+        const radarCards = [
+            { img: imgDf5,  title: 'Design Factor 5',  sub: 'Threat Landscape' },
+            { img: imgDf6,  title: 'Design Factor 6',  sub: 'Compliance Requirements' },
+            { img: imgDf7,  title: 'Design Factor 7',  sub: 'Role of IT' },
+            { img: imgDf8,  title: 'Design Factor 8',  sub: 'Sourcing Model' },
+            { img: imgDf9,  title: 'Design Factor 9',  sub: 'IT Implementation' },
+            { img: imgDf10, title: 'Design Factor 10', sub: 'Technology Adoption' },
+        ];
+
+        const radarCardsHTML = radarCards.map(c => `
+            <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;break-inside:avoid;">
+                <div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;">
+                    <strong style="font-size:13px;color:#1f2937;">${c.title}</strong>
+                    <span style="font-size:11px;color:#6b7280;font-style:italic;"> ${c.sub}</span>
+                </div>
+                <img src="${c.img}" alt="${c.title}" style="width:100%;height:auto;max-height:130mm;object-fit:contain;display:block;">
+            </div>`).join('');
+
+        const printHTML = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Design Factor Canvas &ndash; Final Scope Summary</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; }
+        @media screen {
+            body { background: #f3f4f6; padding: 20px; }
+            .wrapper { max-width: 780px; margin: 0 auto; background: white; padding: 24px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        }
+        @media print {
+            @page { size: A4 portrait; margin: 15mm; }
+            body { background: white; }
+            .wrapper { padding: 0; }
+        }
+        h1 { font-size: 20px; font-weight: 700; }
+        h2 { font-size: 15px; font-weight: 700; }
+        .page-header { text-align: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #e5e7eb; }
+        .page-header p { font-size: 12px; color: #6b7280; margin-top: 4px; }
+        .section { border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 16px; overflow: hidden; break-inside: avoid; }
+        .section-header { padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; }
+        .section-header p { font-size: 11px; color: #6b7280; margin-top: 2px; }
+        .formula-bar { padding: 8px 16px; background: #eff6ff; border-bottom: 1px solid #dbeafe;
+            display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: #1e40af; }
+        .chart-wrap { padding: 10px 16px; }
+        .radar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 16px; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="page-header">
+            <h1>Design Factor Canvas</h1>
+            <p>Tailored Governance System based on aggregated Design Factors (1&ndash;10)</p>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>Final Design Governance System (Phase 1 + 2)</h2>
+                <p>Aggregated importance scores from Design Factors 1&ndash;10 &mdash; <em>Refined Scope: Governance/Management Objectives Score</em></p>
+            </div>
+            <div class="formula-bar">
+                <span><strong>Formula:</strong> IFERROR(IF(P&gt;0, MROUND(TRUNC(100&middot;P/denom),5), MROUND(TRUNC(100&middot;P/denom),&minus;5)), 0)</span>
+                <span><strong>P50 (MAX sum):</strong> ${Number(p50Val).toFixed(2)}</span>
+                <span><strong>P51 (|MIN sum|):</strong> ${Number(p51Val).toFixed(2)}</span>
+                <span><strong>Denominator MAX(P50,P51):</strong> ${Number(denomVal).toFixed(2)}</span>
+            </div>
+            <div class="chart-wrap">
+                <img src="${imgSummary}" alt="Refined Scope Bar Chart" style="${chartStyle}">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>Radar Charts Design Factors 5&ndash;10</h2>
+                <p>Resulting Governance/Management Objectives Importance per Design Factor</p>
+            </div>
+            <div class="radar-grid">${radarCardsHTML}</div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            const imgs = document.querySelectorAll('img');
+            let loaded = 0;
+            function tryPrint() {
+                loaded++;
+                if (loaded >= imgs.length) {
+                    setTimeout(function() { window.print(); }, 200);
+                }
+            }
+            if (imgs.length === 0) {
+                setTimeout(function() { window.print(); }, 200);
+            } else {
+                imgs.forEach(function(img) {
+                    if (img.complete) { tryPrint(); }
+                    else { img.addEventListener('load', tryPrint); img.addEventListener('error', tryPrint); }
+                });
+            }
+        });
+    <\/script>
+</body>
+</html>`;
+
+        const pw = window.open('', '_blank', 'width=900,height=1100');
+        if (!pw) {
+            alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.');
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="mr-2 fas fa-download"></i>Download Summary Final'; }
+            return;
+        }
+        pw.document.write(printHTML);
+        pw.document.close();
+
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="mr-2 fas fa-download"></i>Download Summary Final';
+        }
+    };
 
     // ----------------------------------------------------------------
     // Confirmation dialog for locking DF5-DF10
